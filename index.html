@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خارطة الطريق - Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#070c1a;--bg2:#0d1528;--card:#111d35;--card2:#162040;
+  --border:#1e2d50;--text:#e8edf5;--muted:#7a8baa;
+  --gold:#f5a623;--blue:#3b82f6;--green:#10b981;--pink:#ec4899;--orange:#f97316;
+  --red:#ef4444;--radius:12px;--shadow:0 4px 24px rgba(0,0,0,.4);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+.bg-animate{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+.bg-animate .orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.15;animation:orbFloat 20s ease-in-out infinite;}
+.bg-animate .orb:nth-child(1){width:400px;height:400px;background:var(--gold);top:-100px;right:-100px;}
+.bg-animate .orb:nth-child(2){width:350px;height:350px;background:var(--blue);bottom:-80px;left:-80px;animation-delay:-7s;}
+.bg-animate .orb:nth-child(3){width:300px;height:300px;background:var(--green);top:50%;left:50%;animation-delay:-14s;}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1);}25%{transform:translate(50px,-30px) scale(1.1);}50%{transform:translate(-30px,50px) scale(.9);}75%{transform:translate(40px,20px) scale(1.05);}}
+
+#loginScreen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:var(--bg);}
+.login-box{text-align:center;max-width:800px;width:90%;animation:fadeUp .6s ease;}
+.login-logo{width:120px;height:120px;border-radius:24px;margin:0 auto 16px;object-fit:contain;filter:drop-shadow(0 0 30px rgba(245,166,35,.3));}
+.login-title{font-size:2.5rem;font-weight:900;background:linear-gradient(135deg,var(--gold),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;}
+.login-sub{font-size:1.1rem;color:var(--muted);margin-bottom:40px;letter-spacing:4px;}
+.role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;}
+.role-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px 16px;cursor:pointer;transition:all .3s ease;position:relative;overflow:hidden;}
+.role-card::before{content:'';position:absolute;top:0;right:0;left:0;height:3px;border-radius:var(--radius) var(--radius) 0 0;}
+.role-card:hover{transform:translateY(-4px);border-color:var(--c);box-shadow:0 8px 32px rgba(0,0,0,.5);}
+.role-card .avatar{width:56px;height:56px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;color:#fff;}
+.role-card .rname{font-size:1.1rem;font-weight:700;margin-bottom:4px;}
+.role-card .rrole{font-size:.85rem;color:var(--muted);}
+.role-card .lock-icon{position:absolute;top:12px;left:12px;font-size:.75rem;color:var(--muted);}
+.role-card[data-role="chairman"]{--c:var(--gold);}
+.role-card[data-role="chairman"]::before{background:var(--gold);}
+.role-card[data-role="chairman"] .avatar{background:linear-gradient(135deg,var(--gold),var(--orange));}
+.role-card[data-role="operations_head"]{--c:var(--blue);}
+.role-card[data-role="operations_head"]::before{background:var(--blue);}
+.role-card[data-role="operations_head"] .avatar{background:linear-gradient(135deg,var(--blue),#6366f1);}
+.role-card[data-role="event_director"]{--c:var(--green);}
+.role-card[data-role="event_director"]::before{background:var(--green);}
+.role-card[data-role="event_director"] .avatar{background:linear-gradient(135deg,var(--green),#14b8a6);}
+.role-card[data-role="design_manager"]{--c:var(--pink);}
+.role-card[data-role="design_manager"]::before{background:var(--pink);}
+.role-card[data-role="design_manager"] .avatar{background:linear-gradient(135deg,var(--pink),#a855f7);}
+.role-card[data-role="relationship_manager"]{--c:var(--orange);}
+.role-card[data-role="relationship_manager"]::before{background:var(--orange);}
+.role-card[data-role="relationship_manager"] .avatar{background:linear-gradient(135deg,var(--orange),var(--red));}
+
+/* شاشة الباسورد */
+#passwordOverlay{position:fixed;inset:0;z-index:1100;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);}
+#passwordOverlay.show{display:flex;}
+.pwd-box{text-align:center;max-width:400px;width:90%;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px 32px;animation:fadeUp .4s ease;}
+.pwd-box .pwd-avatar{width:64px;height:64px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;color:#fff;}
+.pwd-box .pwd-name{font-size:1.2rem;font-weight:700;margin-bottom:4px;}
+.pwd-box .pwd-role{font-size:.9rem;color:var(--muted);margin-bottom:24px;}
+.pwd-input-wrap{position:relative;margin-bottom:16px;}
+.pwd-input-wrap input{width:100%;background:var(--bg2);border:2px solid var(--border);border-radius:12px;padding:14px 48px 14px 16px;color:var(--text);font-family:'Cairo';font-size:1rem;outline:none;text-align:center;letter-spacing:4px;transition:border-color .3s;}
+.pwd-input-wrap input:focus{border-color:var(--gold);}
+.pwd-input-wrap input.wrong{border-color:var(--red);animation:shake .4s ease;}
+.pwd-input-wrap .pwd-toggle{position:absolute;left:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;transition:color .2s;}
+.pwd-input-wrap .pwd-toggle:hover{color:var(--text);}
+.pwd-error{color:var(--red);font-size:.85rem;margin-bottom:12px;display:none;}
+.pwd-error.show{display:block;animation:fadeUp .3s ease;}
+.pwd-actions{display:flex;gap:10px;justify-content:center;}
+.btn-pwd-login{padding:12px 32px;border-radius:12px;border:none;background:var(--gold);color:#000;cursor:pointer;font-family:'Cairo';font-weight:700;font-size:1rem;transition:all .2s;flex:1;}
+.btn-pwd-login:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.btn-pwd-cancel{padding:12px 24px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'Cairo';font-weight:600;transition:all .2s;}
+.btn-pwd-cancel:hover{border-color:var(--text);color:var(--text);}
+
+@keyframes shake{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-8px);}40%,80%{transform:translateX(8px);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+#mainApp{display:none;min-height:100vh;position:relative;z-index:1;}
+
+.topbar{position:sticky;top:0;z-index:100;background:rgba(13,21,40,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.topbar-logo{width:36px;height:36px;border-radius:8px;object-fit:contain;}
+.topbar-brand{font-size:1.1rem;font-weight:700;color:var(--gold);}
+.topbar-left{display:flex;align-items:center;gap:16px;}
+.topbar-user{display:flex;align-items:center;gap:8px;background:var(--card);padding:6px 14px;border-radius:20px;border:1px solid var(--border);}
+.topbar-user .uavatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff;}
+.topbar-user .uname{font-size:.85rem;font-weight:600;}
+.online-badge{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s ease infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+.icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;position:relative;font-size:1rem;}
+.icon-btn:hover{color:var(--text);border-color:var(--gold);}
+.icon-btn .badge{position:absolute;top:-4px;left:-4px;width:18px;height:18px;border-radius:50%;background:var(--red);color:#fff;font-size:.65rem;display:flex;align-items:center;justify-content:center;font-weight:700;}
+
+.app-layout{display:flex;min-height:calc(100vh - 64px);}
+.sidebar{width:240px;background:var(--bg2);border-left:1px solid var(--border);padding:16px 12px;flex-shrink:0;position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto;}
+.sidebar .nav-item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;cursor:pointer;transition:all .2s;color:var(--muted);font-size:.95rem;font-weight:600;margin-bottom:4px;}
+.sidebar .nav-item:hover{background:var(--card);color:var(--text);}
+.sidebar .nav-item.active{background:linear-gradient(135deg,rgba(245,166,35,.15),rgba(245,166,35,.05));color:var(--gold);border:1px solid rgba(245,166,35,.2);}
+.sidebar .nav-item i{width:20px;text-align:center;}
+.sidebar .nav-divider{height:1px;background:var(--border);margin:12px 0;}
+.sidebar .online-section{margin-top:auto;padding-top:16px;}
+.sidebar .online-section h4{font-size:.8rem;color:var(--muted);margin-bottom:8px;padding:0 14px;}
+.sidebar .online-user{display:flex;align-items:center;gap:8px;padding:6px 14px;font-size:.85rem;}
+.sidebar .online-user .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.sidebar .online-user .dot.on{background:var(--green);box-shadow:0 0 6px var(--green);}
+.sidebar .online-user .dot.off{background:var(--muted);opacity:.4;}
+
+.content{flex:1;padding:24px;overflow-y:auto;}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden;transition:transform .2s;}
+.stat-card:hover{transform:translateY(-2px);}
+.stat-card .stat-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:12px;}
+.stat-card .stat-val{font-size:1.8rem;font-weight:900;margin-bottom:2px;}
+.stat-card .stat-label{font-size:.85rem;color:var(--muted);}
+
+.section-title{font-size:1.2rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.section-title i{color:var(--gold);}
+
+.emp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;}
+.emp-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;align-items:center;gap:16px;transition:all .2s;}
+.emp-card:hover{border-color:var(--c);box-shadow:0 0 20px rgba(0,0,0,.3);}
+.emp-card .emp-av{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:1.1rem;flex-shrink:0;}
+.emp-card .emp-info .ename{font-weight:700;margin-bottom:2px;}
+.emp-card .emp-info .erole{font-size:.8rem;color:var(--muted);}
+.emp-card .emp-status{margin-right:auto;font-size:.75rem;padding:4px 10px;border-radius:20px;font-weight:600;}
+.emp-status.on{background:rgba(16,185,129,.15);color:var(--green);}
+.emp-status.off{background:rgba(122,139,170,.1);color:var(--muted);}
+
+.msg-layout{display:grid;grid-template-columns:280px 1fr;gap:0;height:calc(100vh - 130px);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--card);}
+.msg-list{border-left:1px solid var(--border);overflow-y:auto;background:var(--bg2);}
+.msg-list-header{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.msg-list-header h3{font-size:1rem;font-weight:700;}
+.msg-item{padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:10px;}
+.msg-item:hover,.msg-item.active{background:var(--card2);}
+.msg-item .m-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:.85rem;flex-shrink:0;}
+.msg-item .m-preview{flex:1;min-width:0;}
+.msg-item .m-preview .m-name{font-weight:600;font-size:.9rem;}
+.msg-item .m-preview .m-text{font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.msg-thread{display:flex;flex-direction:column;}
+.msg-thread-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.msg-thread-body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;}
+.msg-bubble{max-width:70%;padding:12px 16px;border-radius:16px;font-size:.9rem;line-height:1.5;animation:fadeUp .3s ease;}
+.msg-bubble.sent{background:linear-gradient(135deg,rgba(245,166,35,.2),rgba(245,166,35,.1));align-self:flex-start;border-bottom-right-radius:4px;}
+.msg-bubble.received{background:var(--card2);align-self:flex-end;border-bottom-left-radius:4px;}
+.msg-bubble .b-time{font-size:.7rem;color:var(--muted);margin-top:4px;}
+.msg-bubble .b-sender{font-size:.75rem;color:var(--gold);font-weight:600;margin-bottom:4px;}
+.msg-input-area{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:10px;align-items:center;}
+.msg-input-area input{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:10px 16px;color:var(--text);font-family:'Cairo';font-size:.9rem;outline:none;}
+.msg-input-area input:focus{border-color:var(--gold);}
+.msg-input-area button{width:42px;height:42px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:all .2s;}
+.btn-send{background:var(--gold);color:#000;}
+.btn-send:hover{transform:scale(1.1);}
+
+.req-tabs{display:flex;gap:8px;margin-bottom:20px;}
+.req-tab{padding:10px 20px;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;font-family:'Cairo';font-size:.9rem;font-weight:600;transition:all .2s;}
+.req-tab.active{background:linear-gradient(135deg,var(--gold),var(--orange));color:#000;border-color:transparent;}
+.req-cards{display:flex;flex-direction:column;gap:12px;}
+.req-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;align-items:center;gap:16px;transition:all .2s;}
+.req-card:hover{border-color:var(--gold);}
+.req-type-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.req-info{flex:1;}
+.req-info .rtype{font-weight:700;margin-bottom:2px;}
+.req-info .rdetails{font-size:.85rem;color:var(--muted);}
+.req-info .rchain{font-size:.75rem;color:var(--gold);margin-top:4px;}
+.req-status{padding:6px 14px;border-radius:20px;font-size:.8rem;font-weight:600;}
+.req-status.pending{background:rgba(245,166,35,.15);color:var(--gold);}
+.req-status.approved{background:rgba(16,185,129,.15);color:var(--green);}
+.req-status.rejected{background:rgba(239,68,68,.15);color:var(--red);}
+.req-actions{display:flex;gap:8px;}
+.btn-approve{padding:8px 16px;border-radius:8px;border:none;background:var(--green);color:#fff;cursor:pointer;font-family:'Cairo';font-weight:600;font-size:.85rem;transition:all .2s;}
+.btn-approve:hover{filter:brightness(1.1);}
+.btn-reject{padding:8px 16px;border-radius:8px;border:none;background:var(--red);color:#fff;cursor:pointer;font-family:'Cairo';font-weight:600;font-size:.85rem;transition:all .2s;}
+.btn-reject:hover{filter:brightness(1.1);}
+
+.org-tree{display:flex;flex-direction:column;align-items:center;gap:0;padding:20px;}
+.org-level{display:flex;gap:24px;justify-content:center;position:relative;}
+.org-node{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:20px 28px;text-align:center;position:relative;transition:all .3s;min-width:180px;}
+.org-node:hover{transform:translateY(-4px);box-shadow:0 8px 32px rgba(0,0,0,.4);}
+.org-node .n-av{width:56px;height:56px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:1.2rem;}
+.org-node .n-name{font-weight:700;margin-bottom:2px;}
+.org-node .n-role{font-size:.8rem;color:var(--muted);}
+.org-node .n-status{display:inline-block;width:10px;height:10px;border-radius:50%;margin-top:6px;}
+.org-connector{width:2px;height:30px;background:var(--border);margin:0 auto;}
+
+.emp-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);}
+.emp-table th{background:var(--card2);padding:14px 16px;text-align:right;font-size:.85rem;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border);}
+.emp-table td{padding:14px 16px;border-bottom:1px solid var(--border);font-size:.9rem;}
+.emp-table tr:last-child td{border-bottom:none;}
+.emp-table tr:hover td{background:rgba(245,166,35,.03);}
+.btn-add{padding:10px 20px;border-radius:10px;border:none;background:var(--gold);color:#000;cursor:pointer;font-family:'Cairo';font-weight:700;font-size:.9rem;transition:all .2s;margin-bottom:16px;}
+.btn-add:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.btn-del{padding:6px 12px;border-radius:6px;border:none;background:rgba(239,68,68,.15);color:var(--red);cursor:pointer;font-family:'Cairo';font-size:.8rem;transition:all .2s;}
+.btn-del:hover{background:var(--red);color:#fff;}
+.btn-reset-pwd{padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'Cairo';font-size:.8rem;transition:all .2s;margin-right:6px;}
+.btn-reset-pwd:hover{border-color:var(--gold);color:var(--gold);}
+
+.notif-list{display:flex;flex-direction:column;gap:10px;}
+.notif-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;display:flex;align-items:flex-start;gap:12px;transition:all .2s;animation:fadeUp .3s ease;}
+.notif-item:hover{border-color:var(--gold);}
+.notif-item .n-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1rem;}
+.notif-item .n-content{flex:1;}
+.notif-item .n-content .n-title{font-weight:700;font-size:.9rem;margin-bottom:2px;}
+.notif-item .n-content .n-desc{font-size:.8rem;color:var(--muted);}
+.notif-item .n-time{font-size:.75rem;color:var(--muted);white-space:nowrap;}
+
+.modal-overlay{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;animation:fadeIn .2s;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;max-width:500px;width:90%;animation:fadeUp .3s ease;}
+.modal-box h3{font-size:1.2rem;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:.85rem;font-weight:600;margin-bottom:6px;color:var(--muted);}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'Cairo';font-size:.9rem;outline:none;transition:border-color .2s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--gold);}
+.form-group textarea{resize:vertical;min-height:80px;}
+.form-group select{cursor:pointer;}
+.form-group select option{background:var(--bg2);color:var(--text);}
+.modal-actions{display:flex;gap:10px;justify-content:flex-start;margin-top:20px;}
+.btn-cancel{padding:10px 20px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'Cairo';font-weight:600;transition:all .2s;}
+.btn-cancel:hover{border-color:var(--text);color:var(--text);}
+.btn-confirm{padding:10px 20px;border-radius:10px;border:none;background:var(--gold);color:#000;cursor:pointer;font-family:'Cairo';font-weight:700;transition:all .2s;}
+.btn-confirm:hover{filter:brightness(1.1);}
+
+.toast-container{position:fixed;top:80px;left:24px;z-index:3000;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 20px;display:flex;align-items:center;gap:10px;min-width:300px;box-shadow:var(--shadow);animation:slideIn .3s ease;}
+.toast.success{border-color:var(--green);}
+.toast.success i{color:var(--green);}
+.toast.error{border-color:var(--red);}
+.toast.error i{color:var(--red);}
+.toast.info{border-color:var(--blue);}
+.toast.info i{color:var(--blue);}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
+
+.sync-indicator{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--green);padding:4px 12px;background:rgba(16,185,129,.1);border-radius:20px;border:1px solid rgba(16,185,129,.2);}
+.sync-indicator i{animation:pulse 2s ease infinite;}
+
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty-state i{font-size:3rem;margin-bottom:16px;opacity:.3;}
+.empty-state p{font-size:1rem;}
+
+.login-hint{margin-top:24px;padding:16px 20px;background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.15);border-radius:var(--radius);text-align:right;}
+.login-hint h4{font-size:.9rem;font-weight:700;color:var(--gold);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.login-hint .hint-row{display:flex;justify-content:space-between;padding:4px 0;font-size:.82rem;}
+.login-hint .hint-row .hl{color:var(--muted);}
+.login-hint .hint-row .hp{color:var(--text);font-weight:600;font-family:monospace;letter-spacing:2px;}
+
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .msg-layout{grid-template-columns:1fr;}
+  .msg-list{display:none;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .role-grid{grid-template-columns:1fr 1fr;}
+  .org-level{flex-direction:column;gap:12px;}
+  .content{padding:16px;}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr;}
+  .role-grid{grid-template-columns:1fr;}
+  .topbar{padding:0 12px;}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-animate"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+
+<!-- شاشة الدخول -->
+<div id="loginScreen">
+  <div class="login-box">
+    <img src="https://z-cdn-media.chatglm.cn/files/c8d58729-c66c-465e-b3a5-f908dabef27c.png?auth_key=1878478394-6273b95ed5514371889692ad877efa7e-0-f424ab3bc72fba5742a68a232990d5d5" alt="Roadmap" class="login-logo">
+    <h1 class="login-title">خارطة الطريق</h1>
+    <p class="login-sub">ROADMAP</p>
+    <div class="role-grid" id="roleGrid"></div>
+    <div class="login-hint">
+      <h4><i class="fas fa-key"></i> كلمات المرور الافتراضية</h4>
+      <div id="hintRows"></div>
+    </div>
+  </div>
+</div>
+
+<!-- شاشة إدخال الباسورد -->
+<div id="passwordOverlay">
+  <div class="pwd-box" id="pwdBox"></div>
+</div>
+
+<!-- التطبيق الرئيسي -->
+<div id="mainApp">
+  <header class="topbar">
+    <div class="topbar-right">
+      <img src="https://z-cdn-media.chatglm.cn/files/c8d58729-c66c-465e-b3a5-f908dabef27c.png?auth_key=1878478394-6273b95ed5514371889692ad877efa7e-0-f424ab3bc72fba5742a68a232990d5d5" alt="" class="topbar-logo">
+      <span class="topbar-brand">خارطة الطريق</span>
+      <div class="sync-indicator"><i class="fas fa-wifi"></i> متصل</div>
+    </div>
+    <div class="topbar-left">
+      <div class="topbar-user" id="topbarUser"></div>
+      <button class="icon-btn" id="btnNotif" title="الإشعارات"><i class="fas fa-bell"></i><span class="badge" id="notifBadge" style="display:none">0</span></button>
+      <button class="icon-btn" id="btnChangePwd" title="تغيير كلمة المرور"><i class="fas fa-key"></i></button>
+      <button class="icon-btn" id="btnLogout" title="تسجيل الخروج"><i class="fas fa-sign-out-alt"></i></button>
+    </div>
+  </header>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay"><div class="modal-box" id="modalBox"></div></div>
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ====================== بيانات الموظفين ====================== */
+const DEFAULT_EMPLOYEES = [
+  { id:1, name:'الشيخ احمد النبهانى', role:'chairman', roleAr:'رئيس مجلس الإدارة', level:5, color:'#f5a623', gradient:'linear-gradient(135deg,#f5a623,#f97316)', initial:'أ', password:'ahmed123' },
+  { id:2, name:'يونس البوسعيدى', role:'operations_head', roleAr:'رئيس العمليات', level:4, color:'#3b82f6', gradient:'linear-gradient(135deg,#3b82f6,#6366f1)', initial:'ي', password:'younis123' },
+  { id:3, name:'ايهاب يونس', role:'event_director', roleAr:'مدير الفعاليات', level:3, color:'#10b981', gradient:'linear-gradient(135deg,#10b981,#14b8a6)', initial:'إ', password:'ehab123' },
+  { id:4, name:'محمد عمر', role:'design_manager', roleAr:'مدير التصميم', level:2, color:'#ec4899', gradient:'linear-gradient(135deg,#ec4899,#a855f7)', initial:'م', password:'mohammed123' },
+  { id:5, name:'عزان الريسى', role:'relationship_manager', roleAr:'مدير العلاقات', level:2, color:'#f97316', gradient:'linear-gradient(135deg,#f97316,#ef4444)', initial:'ع', password:'azan123' }
+];
+
+/* نستخدم نسخة قابلة للتعديل */
+let EMPLOYEES = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
+
+/* استرجاع كلمات المرور المحفوظة */
+function getEmployeePasswords() {
+  const saved = getStore('employee_passwords', {});
+  EMPLOYEES.forEach(emp => {
+    if(saved[emp.id]) emp.password = saved[emp.id];
+  });
+}
+function saveEmployeePassword(id, pwd) {
+  const saved = getStore('employee_passwords', {});
+  saved[id] = pwd;
+  setStore('employee_passwords', saved);
+  const emp = EMPLOYEES.find(e => e.id === id);
+  if(emp) emp.password = pwd;
+}
+
+const APPROVAL_CHAIN = {
+  design_manager: ['event_director','operations_head','chairman'],
+  relationship_manager: ['operations_head','chairman'],
+  event_director: ['operations_head','chairman'],
+  operations_head: ['chairman'],
+  chairman: []
+};
+
+const MSG_PERMISSIONS = {
+  chairman: { canSendTo: e => e.id !== 1, canPrivate: true },
+  operations_head: { canSendTo: e => true, canPrivate: e => e.role === 'chairman' },
+  event_director: { canSendTo: e => ['design_manager','relationship_manager','operations_head','chairman'].includes(e.role), needsApproval: e => e.role === 'chairman' },
+  design_manager: { canSendTo: e => e.role === 'event_director', needsApproval: () => false },
+  relationship_manager: { canSendTo: e => e.role === 'operations_head', needsApproval: () => false }
+};
+
+/* ====================== إدارة الحالة ====================== */
+let currentUser = null;
+let currentView = 'dashboard';
+let currentChatWith = null;
+let selectedLoginEmp = null;
+let loginAttempts = 0;
+
+function getStore(key, def) {
+  try { const d = localStorage.getItem('roadmap_'+key); return d ? JSON.parse(d) : def; }
+  catch(e) { return def; }
+}
+function setStore(key, val) {
+  localStorage.setItem('roadmap_'+key, JSON.stringify(val));
+}
+
+/* ====================== المزامنة اللحظية ====================== */
+let channel;
+try { channel = new BroadcastChannel('roadmap_sync'); } catch(e) { channel = null; }
+
+function broadcast(type, data) {
+  if(channel) channel.postMessage({ type, data, from: currentUser?.id, ts: Date.now() });
+  processEvent(type, data, currentUser?.id);
+}
+if(channel) {
+  channel.onmessage = e => {
+    if(e.data.from === currentUser?.id) return;
+    processEvent(e.data.type, e.data.data, e.data.from);
+  };
+}
+function processEvent(type, data, fromId) {
+  switch(type) {
+    case 'message': refreshMessages(); break;
+    case 'request': refreshRequests(); break;
+    case 'approval': refreshRequests(); break;
+    case 'notification': updateNotifBadge(); break;
+    case 'online': updateOnlineStatus(); break;
+    case 'employee_update': refreshEmployees(); break;
+    case 'password_change': getEmployeePasswords(); break;
+  }
+  if(currentView === 'dashboard') renderDashboard();
+}
+
+/* تتبع الأونلاين */
+function heartbeat() {
+  if(!currentUser) return;
+  const obj = getStore('online', {});
+  obj[currentUser.id] = Date.now();
+  setStore('online', obj);
+  broadcast('online', {});
+}
+setInterval(heartbeat, 3000);
+setInterval(updateOnlineStatus, 5000);
+
+function isOnline(userId) {
+  const obj = getStore('online', {});
+  const last = obj[userId];
+  return last && (Date.now() - last) < 15000;
+}
+
+function updateOnlineStatus() {
+  const sidebar = document.getElementById('sidebar');
+  if(sidebar) renderSidebar();
+  if(currentView === 'dashboard') renderDashboard();
+  if(currentView === 'orgchart') renderOrgChart();
+}
+
+/* ====================== الإشعارات ====================== */
+function addNotification(userId, title, desc, icon, iconBg) {
+  const notifs = getStore('notifications_'+userId, []);
+  notifs.unshift({ id: Date.now(), title, desc, icon: icon||'fa-bell', iconBg: iconBg||'var(--gold)', time: Date.now(), read: false });
+  if(notifs.length > 50) notifs.length = 50;
+  setStore('notifications_'+userId, notifs);
+  broadcast('notification', {});
+  updateNotifBadge();
+}
+
+function updateNotifBadge() {
+  if(!currentUser) return;
+  const notifs = getStore('notifications_'+currentUser.id, []);
+  const unread = notifs.filter(n => !n.read).length;
+  const badge = document.getElementById('notifBadge');
+  if(badge) { badge.textContent = unread; badge.style.display = unread > 0 ? 'flex' : 'none'; }
+}
+
+/* ====================== التنبيهات ====================== */
+function showToast(msg, type='info') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  const icons = { success:'fa-check-circle', error:'fa-times-circle', info:'fa-info-circle' };
+  t.innerHTML = `<i class="fas ${icons[type]||icons.info}"></i><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => { t.style.opacity='0'; t.style.transform='translateX(30px)'; setTimeout(()=>t.remove(),300); }, 3500);
+}
+
+/* ====================== المودال ====================== */
+function openModal(html) {
+  document.getElementById('modalBox').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if(e.target === e.currentTarget) closeModal();
+});
+
+/* ====================== شاشة الدخول ====================== */
+function renderLogin() {
+  const grid = document.getElementById('roleGrid');
+  grid.innerHTML = EMPLOYEES.map(emp => `
+    <div class="role-card" data-role="${emp.role}" onclick="selectLoginUser(${emp.id})">
+      <span class="lock-icon"><i class="fas fa-lock"></i></span>
+      <div class="avatar" style="background:${emp.gradient}">${emp.initial}</div>
+      <div class="rname">${emp.name}</div>
+      <div class="rrole">${emp.roleAr}</div>
+    </div>
+  `).join('');
+
+  /* عرض كلمات المرور الافتراضية */
+  const hintRows = document.getElementById('hintRows');
+  hintRows.innerHTML = EMPLOYEES.map(emp => `
+    <div class="hint-row">
+      <span class="hl">${emp.name}</span>
+      <span class="hp">${emp.password}</span>
+    </div>
+  `).join('');
+}
+
+/* الضغط على حساب → عرض شاشة الباسورد */
+function selectLoginUser(empId) {
+  selectedLoginEmp = EMPLOYEES.find(e => e.id === empId);
+  if(!selectedLoginEmp) return;
+  loginAttempts = 0;
+  showPasswordScreen(selectedLoginEmp);
+}
+
+function showPasswordScreen(emp) {
+  const overlay = document.getElementById('passwordOverlay');
+  const box = document.getElementById('pwdBox');
+  overlay.classList.add('show');
+
+  box.innerHTML = `
+    <div class="pwd-avatar" style="background:${emp.gradient}">${emp.initial}</div>
+    <div class="pwd-name">${emp.name}</div>
+    <div class="pwd-role">${emp.roleAr}</div>
+    <div class="pwd-input-wrap">
+      <input type="password" id="pwdInput" placeholder="كلمة المرور" autocomplete="off" onkeydown="if(event.key==='Enter')verifyPassword()">
+      <button class="pwd-toggle" onclick="togglePwdVisibility()" title="إظهار/إخفاء"><i class="fas fa-eye" id="pwdEyeIcon"></i></button>
+    </div>
+    <div class="pwd-error" id="pwdError">كلمة المرور غير صحيحة</div>
+    <div class="pwd-actions">
+      <button class="btn-pwd-login" onclick="verifyPassword()">دخول</button>
+      <button class="btn-pwd-cancel" onclick="cancelPassword()">إلغاء</button>
+    </div>
+  `;
+
+  setTimeout(() => document.getElementById('pwdInput')?.focus(), 100);
+}
+
+function togglePwdVisibility() {
+  const inp = document.getElementById('pwdInput');
+  const icon = document.getElementById('pwdEyeIcon');
+  if(!inp || !icon) return;
+  if(inp.type === 'password') {
+    inp.type = 'text';
+    icon.className = 'fas fa-eye-slash';
+  } else {
+    inp.type = 'password';
+    icon.className = 'fas fa-eye';
+  }
+}
+
+function verifyPassword() {
+  const inp = document.getElementById('pwdInput');
+  const err = document.getElementById('pwdError');
+  if(!inp || !selectedLoginEmp) return;
+
+  const pwd = inp.value;
+  if(pwd === selectedLoginEmp.password) {
+    /* كلمة المرور صح → تسجيل الدخول */
+    loginSuccessful(selectedLoginEmp);
+  } else {
+    /* كلمة المرور غلط */
+    loginAttempts++;
+    inp.classList.add('wrong');
+    err.classList.add('show');
+
+    if(loginAttempts >= 3) {
+      err.textContent = 'تم تجاوز عدد المحاولات المسموحة';
+      setTimeout(() => cancelPassword(), 1500);
+    } else {
+      err.textContent = `كلمة المرور غير صحيحة (${3 - loginAttempts} محاولات متبقية)`;
+    }
+
+    setTimeout(() => inp.classList.remove('wrong'), 400);
+    inp.value = '';
+    inp.focus();
+  }
+}
+
+function loginSuccessful(emp) {
+  currentUser = emp;
+  document.getElementById('passwordOverlay').classList.remove('show');
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+  renderTopbarUser();
+  renderSidebar();
+  navigateTo('dashboard');
+  heartbeat();
+  showToast(`مرحباً ${emp.name}`, 'success');
+}
+
+function cancelPassword() {
+  document.getElementById('passwordOverlay').classList.remove('show');
+  selectedLoginEmp = null;
+  loginAttempts = 0;
+}
+
+function logout() {
+  const obj = getStore('online', {});
+  if(currentUser) delete obj[currentUser.id];
+  setStore('online', obj);
+  broadcast('online', {});
+  currentUser = null;
+  currentView = 'dashboard';
+  currentChatWith = null;
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('mainApp').style.display = 'none';
+}
+
+function renderTopbarUser() {
+  document.getElementById('topbarUser').innerHTML = `
+    <div class="uavatar" style="background:${currentUser.gradient}">${currentUser.initial}</div>
+    <span class="uname">${currentUser.name}</span>
+    <span class="online-badge"></span>
+  `;
+}
+
+/* تغيير كلمة المرور */
+document.getElementById('btnChangePwd').addEventListener('click', () => {
+  openModal(`
+    <h3><i class="fas fa-key" style="color:var(--gold);"></i> تغيير كلمة المرور</h3>
+    <div class="form-group">
+      <label>كلمة المرور الحالية</label>
+      <input type="password" id="oldPwd">
+    </div>
+    <div class="form-group">
+      <label>كلمة المرور الجديدة</label>
+      <input type="password" id="newPwd">
+    </div>
+    <div class="form-group">
+      <label>تأكيد كلمة المرور الجديدة</label>
+      <input type="password" id="confirmPwd">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-confirm" onclick="changeMyPassword()">تغيير</button>
+      <button class="btn-cancel" onclick="closeModal()">إلغاء</button>
+    </div>
+  `);
+});
+
+function changeMyPassword() {
+  const old = document.getElementById('oldPwd').value;
+  const newP = document.getElementById('newPwd').value;
+  const confirm = document.getElementById('confirmPwd').value;
+
+  if(old !== currentUser.password) { showToast('كلمة المرور الحالية غير صحيحة', 'error'); return; }
+  if(newP.length < 4) { showToast('كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل', 'error'); return; }
+  if(newP !== confirm) { showToast('كلمة المرور الجديدة غير متطابقة', 'error'); return; }
+
+  currentUser.password = newP;
+  saveEmployeePassword(currentUser.id, newP);
+  closeModal();
+  showToast('تم تغيير كلمة المرور بنجاح', 'success');
+  broadcast('password_change', {});
+}
+
+/* ====================== الشريط الجانبي ====================== */
+function renderSidebar() {
+  const sb = document.getElementById('sidebar');
+  const navItems = [
+    { id:'dashboard', icon:'fa-th-large', label:'لوحة التحكم' },
+    { id:'messages', icon:'fa-envelope', label:'الرسائل' },
+    { id:'requests', icon:'fa-file-alt', label:'الطلبات والإجازات' },
+    { id:'orgchart', icon:'fa-sitemap', label:'الهيكل التنظيمي' },
+  ];
+  if(currentUser?.role === 'chairman') {
+    navItems.push({ id:'employees', icon:'fa-users-cog', label:'إدارة الموظفين' });
+  }
+  navItems.push({ id:'notifications', icon:'fa-bell', label:'الإشعارات' });
+
+  const onlineHtml = EMPLOYEES.map(e => {
+    const on = isOnline(e.id);
+    return `<div class="online-user"><span class="dot ${on?'on':'off'}"></span><span style="font-size:.85rem">${e.name}</span></div>`;
+  }).join('');
+
+  sb.innerHTML = `
+    ${navItems.map(n => `<div class="nav-item ${currentView===n.id?'active':''}" onclick="navigateTo('${n.id}')"><i class="fas ${n.icon}"></i><span>${n.label}</span></div>`).join('')}
+    <div class="nav-divider"></div>
+    <div class="online-section">
+      <h4>الحالة</h4>
+      ${onlineHtml}
+    </div>
+  `;
+}
+
+function navigateTo(view) {
+  currentView = view;
+  currentChatWith = null;
+  renderSidebar();
+  switch(view) {
+    case 'dashboard': renderDashboard(); break;
+    case 'messages': renderMessages(); break;
+    case 'requests': renderRequests(); break;
+    case 'orgchart': renderOrgChart(); break;
+    case 'employees': renderEmployees(); break;
+    case 'notifications': renderNotifications(); break;
+  }
+}
+
+/* ====================== لوحة التحكم ====================== */
+function renderDashboard() {
+  const c = document.getElementById('content');
+  const allMsgs = getStore('messages', []);
+  const myMsgs = allMsgs.filter(m => m.to === currentUser.id || m.from === currentUser.id);
+  const allReqs = getStore('requests', []);
+  const myReqs = allReqs.filter(r => r.fromId === currentUser.id);
+  const pendingForMe = allReqs.filter(r => r.currentApprover === currentUser.role && r.status === 'pending');
+  const onlineCount = EMPLOYEES.filter(e => isOnline(e.id)).length;
+
+  c.innerHTML = `
+    <div style="margin-bottom:24px;">
+      <h2 style="font-size:1.6rem;font-weight:900;">مرحباً، ${currentUser.name}</h2>
+      <p style="color:var(--muted);font-size:.95rem;">${currentUser.roleAr} — خارطة الطريق</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon" style="background:rgba(245,166,35,.15);color:var(--gold);"><i class="fas fa-envelope"></i></div><div class="stat-val">${myMsgs.length}</div><div class="stat-label">الرسائل</div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:rgba(16,185,129,.15);color:var(--green);"><i class="fas fa-file-alt"></i></div><div class="stat-val">${myReqs.length}</div><div class="stat-label">طلباتي</div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:rgba(59,130,246,.15);color:var(--blue);"><i class="fas fa-clock"></i></div><div class="stat-val">${pendingForMe.length}</div><div class="stat-label">بانتظار الموافقة</div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:rgba(236,72,153,.15);color:var(--pink);"><i class="fas fa-wifi"></i></div><div class="stat-val">${onlineCount}/${EMPLOYEES.length}</div><div class="stat-label">متصل الآن</div></div>
+    </div>
+    ${currentUser.role === 'chairman' ? `
+    <div class="section-title"><i class="fas fa-eye"></i> حالة الاتصال</div>
+    <div class="emp-grid" style="margin-bottom:24px;">
+      ${EMPLOYEES.map(e => { const on = isOnline(e.id); return `<div class="emp-card" style="--c:${e.color}"><div class="emp-av" style="background:${e.gradient}">${e.initial}</div><div class="emp-info"><div class="ename">${e.name}</div><div class="erole">${e.roleAr}</div></div><span class="emp-status ${on?'on':'off'}">${on?'متصل':'غير متصل'}</span></div>`; }).join('')}
+    </div>` : ''}
+    ${pendingForMe.length > 0 ? `
+    <div class="section-title"><i class="fas fa-clock"></i> طلبات بانتظار موافقتك</div>
+    <div class="req-cards" style="margin-bottom:24px;">
+      ${pendingForMe.map(r => { const from = EMPLOYEES.find(e => e.id === r.fromId) || {name:'محذوف',color:'#666',initial:'?'}; return `<div class="req-card"><div class="req-type-icon" style="background:${r.type==='leave'?'rgba(59,130,246,.15)':'rgba(245,166,35,.15)'};color:${r.type==='leave'?'var(--blue)':'var(--gold)'}"><i class="fas ${r.type==='leave'?'fa-calendar-alt':'fa-clock'}"></i></div><div class="req-info"><div class="rtype">${r.type==='leave'?'طلب إجازة':'طلب إذن'} — ${from.name}</div><div class="rdetails">من ${r.startDate} إلى ${r.endDate} (${r.duration} يوم) — ${r.reason}</div></div><div class="req-actions"><button class="btn-approve" onclick="approveRequest(${r.id})">موافقة</button><button class="btn-reject" onclick="rejectRequest(${r.id})">رفض</button></div></div>`; }).join('')}
+    </div>` : ''}
+    <div class="section-title"><i class="fas fa-users"></i> فريق العمل</div>
+    <div class="emp-grid">
+      ${EMPLOYEES.filter(e => e.id !== currentUser.id).map(e => { const on = isOnline(e.id); return `<div class="emp-card" style="--c:${e.color}"><div class="emp-av" style="background:${e.gradient}">${e.initial}</div><div class="emp-info"><div class="ename">${e.name}</div><div class="erole">${e.roleAr}</div></div><span class="emp-status ${on?'on':'off'}">${on?'متصل':'غير متصل'}</span></div>`; }).join('')}
+    </div>
+  `;
+}
+
+/* ====================== الرسائل ====================== */
+function renderMessages() {
+  const c = document.getElementById('content');
+  c.innerHTML = `
+    <div class="msg-layout">
+      <div class="msg-list">
+        <div class="msg-list-header">
+          <h3>المحادثات</h3>
+          <button class="icon-btn" onclick="openNewMsgModal()" title="رسالة جديدة" style="border-color:var(--gold);color:var(--gold);"><i class="fas fa-plus"></i></button>
+        </div>
+        <div id="msgListItems"></div>
+      </div>
+      <div class="msg-thread" id="msgThread">
+        <div class="empty-state"><i class="fas fa-comments"></i><p>اختر محادثة أو ابدأ واحدة جديدة</p></div>
+      </div>
+    </div>
+  `;
+  refreshMsgList();
+}
+
+function refreshMsgList() {
+  const el = document.getElementById('msgListItems');
+  if(!el) return;
+  const allMsgs = getStore('messages', []);
+  const convos = {};
+  allMsgs.forEach(m => {
+    if(m.from === currentUser.id || m.to === currentUser.id) {
+      const otherId = m.from === currentUser.id ? m.to : m.from;
+      if(!convos[otherId] || m.ts > convos[otherId].ts) convos[otherId] = m;
+    }
+  });
+  const sorted = Object.entries(convos).sort((a,b) => b[1].ts - a[1].ts);
+  el.innerHTML = sorted.length === 0 ? '<div style="padding:20px;text-align:center;color:var(--muted);font-size:.85rem;">لا توجد محادثات بعد</div>' :
+    sorted.map(([otherId, lastMsg]) => {
+      const other = EMPLOYEES.find(e => e.id === parseInt(otherId));
+      if(!other) return '';
+      return `<div class="msg-item ${currentChatWith==otherId?'active':''}" onclick="openChat(${other.id})"><div class="m-av" style="background:${other.gradient}">${other.initial}</div><div class="m-preview"><div class="m-name">${other.name}</div><div class="m-text">${lastMsg.needsApproval?'⏳ بانتظار الموافقة':lastMsg.text}</div></div></div>`;
+    }).join('');
+}
+
+function openChat(userId) {
+  currentChatWith = userId;
+  refreshMsgList();
+  const other = EMPLOYEES.find(e => e.id === userId);
+  if(!other) return;
+  const thread = document.getElementById('msgThread');
+  const allMsgs = getStore('messages', []);
+  const chatMsgs = allMsgs.filter(m => (m.from === currentUser.id && m.to === userId) || (m.from === userId && m.to === currentUser.id));
+  const pendingSendReqs = chatMsgs.filter(m => m.needsApproval && m.approved === undefined);
+
+  thread.innerHTML = `
+    <div class="msg-thread-header">
+      <div class="m-av" style="background:${other.gradient};width:36px;height:36px;font-size:.9rem;">${other.initial}</div>
+      <div><div style="font-weight:700;font-size:.95rem;">${other.name}</div><div style="font-size:.75rem;color:var(--muted);">${other.roleAr}</div></div>
+    </div>
+    <div class="msg-thread-body" id="msgBody">
+      ${chatMsgs.length === 0 ? '<div class="empty-state"><i class="fas fa-comments"></i><p>ابدأ المحادثة</p></div>' :
+        chatMsgs.map(m => {
+          const isMine = m.from === currentUser.id;
+          const sender = EMPLOYEES.find(e => e.id === m.from);
+          return `<div class="msg-bubble ${isMine?'sent':'received'}">
+            ${!isMine ? `<div class="b-sender">${sender?.name||''}</div>` : ''}
+            <div>${m.needsApproval && m.approved === undefined ? '<em style="color:var(--gold);">⏳ بانتظار موافقة الرئيس على الإرسال</em><br>' : ''}
+            ${m.needsApproval === true && m.approved === false ? '<em style="color:var(--red);">تم رفض الإرسال</em><br>' : ''}
+            ${m.text}</div>
+            <div class="b-time">${formatTime(m.ts)}</div>
+          </div>`;
+        }).join('')}
+    </div>
+    ${pendingSendReqs.length > 0 && currentUser.role === 'chairman' ? `
+      <div style="padding:10px 20px;background:rgba(245,166,35,.05);border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
+        ${pendingSendReqs.map(m => `<div style="display:flex;align-items:center;gap:8px;font-size:.85rem;"><span style="color:var(--gold);">طلب إرسال من ${EMPLOYEES.find(e=>e.id===m.from)?.name||''}</span><button class="btn-approve" style="font-size:.75rem;padding:4px 12px;" onclick="approveMsg(${m.id})">موافقة</button><button class="btn-reject" style="font-size:.75rem;padding:4px 12px;" onclick="rejectMsg(${m.id})">رفض</button></div>`).join('')}
+      </div>` : ''}
+    <div class="msg-input-area">
+      <input type="text" id="msgInput" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter')sendMsg(${userId})">
+      <button class="btn-send" onclick="sendMsg(${userId})"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  `;
+  const body = document.getElementById('msgBody');
+  if(body) body.scrollTop = body.scrollHeight;
+}
+
+function sendMsg(toId) {
+  const input = document.getElementById('msgInput');
+  const text = input.value.trim();
+  if(!text) return;
+  const perms = MSG_PERMISSIONS[currentUser.role];
+  const toEmp = EMPLOYEES.find(e => e.id === toId);
+  if(!toEmp) return;
+  const needsApproval = perms.needsApproval && perms.needsApproval(toEmp);
+  const msgs = getStore('messages', []);
+  msgs.push({ id: Date.now(), from: currentUser.id, to: toId, text, ts: Date.now(), needsApproval: needsApproval || false, approved: needsApproval ? undefined : true });
+  setStore('messages', msgs);
+  input.value = '';
+  if(needsApproval) {
+    showToast('تم إرسال الطلب، بانتظار موافقة رئيس مجلس الإدارة', 'info');
+    addNotification(1, 'طلب إرسال رسالة', `${currentUser.name} يريد إرسال رسالة إلى ${toEmp.name}`, 'fa-envelope', 'var(--gold)');
+  } else {
+    addNotification(toId, 'رسالة جديدة', `من ${currentUser.name}: ${text.substring(0,50)}`, 'fa-envelope', 'var(--blue)');
+    showToast('تم الإرسال', 'success');
+  }
+  broadcast('message', {});
+  openChat(toId);
+}
+
+function approveMsg(msgId) {
+  const msgs = getStore('messages', []);
+  const msg = msgs.find(m => m.id === msgId);
+  if(msg) {
+    msg.approved = true;
+    setStore('messages', msgs);
+    const fromEmp = EMPLOYEES.find(e => e.id === msg.from);
+    addNotification(msg.from, 'تمت الموافقة على الإرسال', `رئيس مجلس الإدارة وافق على إرسال رسالتك`, 'fa-check', 'var(--green)');
+    addNotification(msg.to, 'رسالة جديدة', `من ${fromEmp?.name||''}`, 'fa-envelope', 'var(--blue)');
+    showToast('تمت الموافقة على الإرسال', 'success');
+    broadcast('message', {});
+    openChat(msg.to);
+  }
+}
+
+function rejectMsg(msgId) {
+  const msgs = getStore('messages', []);
+  const msg = msgs.find(m => m.id === msgId);
+  if(msg) {
+    msg.approved = false;
+    setStore('messages', msgs);
+    addNotification(msg.from, 'تم رفض الإرسال', `رئيس مجلس الإدارة رفض إرسال رسالتك`, 'fa-times', 'var(--red)');
+    showToast('تم رفض الإرسال', 'error');
+    broadcast('message', {});
+    openChat(msg.to);
+  }
+}
+
+function openNewMsgModal() {
+  const perms = MSG_PERMISSIONS[currentUser.role];
+  const recipients = EMPLOYEES.filter(e => e.id !== currentUser.id && perms.canSendTo(e));
+  openModal(`
+    <h3><i class="fas fa-plus" style="color:var(--gold);"></i> رسالة جديدة</h3>
+    <div class="form-group"><label>إلى</label><select id="newMsgTo">${recipients.map(r => `<option value="${r.id}">${r.name} — ${r.roleAr}${perms.needsApproval && perms.needsApproval(r) ? ' (يتطلب موافقة الرئيس)' : ''}</option>`).join('')}</select></div>
+    <div class="form-group"><label>الرسالة</label><textarea id="newMsgText" placeholder="اكتب رسالتك هنا..."></textarea></div>
+    <div class="modal-actions"><button class="btn-confirm" onclick="sendNewMsg()">إرسال</button><button class="btn-cancel" onclick="closeModal()">إلغاء</button></div>
+  `);
+}
+
+function sendNewMsg() {
+  const toId = parseInt(document.getElementById('newMsgTo').value);
+  const text = document.getElementById('newMsgText').value.trim();
+  if(!text) { showToast('اكتب الرسالة أولاً', 'error'); return; }
+  closeModal();
+  currentChatWith = toId;
+  navigateTo('messages');
+  document.getElementById('msgInput').value = text;
+  sendMsg(toId);
+  document.getElementById('msgInput').value = '';
+}
+
+function refreshMessages() {
+  if(currentView === 'messages') { if(currentChatWith) openChat(currentChatWith); refreshMsgList(); }
+}
+
+/* ====================== الطلبات والإجازات ====================== */
+let reqTab = 'my';
+
+function renderRequests() {
+  const c = document.getElementById('content');
+  const allReqs = getStore('requests', []);
+  const myReqs = allReqs.filter(r => r.fromId === currentUser.id);
+  const pendingForMe = allReqs.filter(r => r.currentApprover === currentUser.role && r.status === 'pending');
+
+  c.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <h2 style="font-size:1.4rem;font-weight:900;">الطلبات والإجازات</h2>
+      ${currentUser.role !== 'chairman' ? `<button class="btn-add" onclick="openNewReqModal()"><i class="fas fa-plus"></i> طلب جديد</button>` : ''}
+    </div>
+    <div class="req-tabs">
+      <div class="req-tab ${reqTab==='my'?'active':''}" onclick="reqTab='my';renderRequests();">طلباتي (${myReqs.length})</div>
+      <div class="req-tab ${reqTab==='pending'?'active':''}" onclick="reqTab='pending';renderRequests();">بانتظار الموافقة (${pendingForMe.length})</div>
+    </div>
+    <div class="req-cards" id="reqCards"></div>
+  `;
+
+  const reqCards = document.getElementById('reqCards');
+  if(reqTab === 'my') {
+    reqCards.innerHTML = myReqs.length === 0 ? '<div class="empty-state"><i class="fas fa-file-alt"></i><p>لا توجد طلبات بعد</p></div>' : myReqs.map(r => renderReqCard(r)).join('');
+  } else {
+    reqCards.innerHTML = pendingForMe.length === 0 ? '<div class="empty-state"><i class="fas fa-check-circle"></i><p>لا توجد طلبات معلقة</p></div>' : pendingForMe.map(r => renderReqCard(r, true)).join('');
+  }
+}
+
+function renderReqCard(r, canApprove=false) {
+  const from = EMPLOYEES.find(e => e.id === r.fromId) || {name:'محذوف',roleAr:''};
+  const chain = APPROVAL_CHAIN[r.fromRole] || [];
+  const chainNames = chain.map(role => { const e = EMPLOYEES.find(emp => emp.role === role); return e ? e.name : role; });
+  const currentApproverName = EMPLOYEES.find(e => e.role === r.currentApprover)?.name || '';
+
+  return `<div class="req-card">
+    <div class="req-type-icon" style="background:${r.type==='leave'?'rgba(59,130,246,.15)':'rgba(245,166,35,.15)'};color:${r.type==='leave'?'var(--blue)':'var(--gold)'}"><i class="fas ${r.type==='leave'?'fa-calendar-alt':'fa-clock'}"></i></div>
+    <div class="req-info">
+      <div class="rtype">${r.type==='leave'?'طلب إجازة':'طلب إذن'} ${r.fromId !== currentUser.id ? '— ' + from.name : ''}</div>
+      <div class="rdetails">من ${r.startDate} إلى ${r.endDate} (${r.duration} يوم) — ${r.reason}</div>
+      <div class="rchain"><i class="fas fa-route" style="margin-left:4px;"></i> التسلسل: ${chainNames.join(' ← ')}</div>
+      ${r.status === 'pending' ? `<div style="font-size:.75rem;color:var(--gold);margin-top:2px;">بانتظار: ${currentApproverName}</div>` : ''}
+      ${r.approvedBy && r.approvedBy.length > 0 ? `<div style="font-size:.75rem;color:var(--green);margin-top:2px;">تمت الموافقة من: ${r.approvedBy.map(id => EMPLOYEES.find(e=>e.id===id)?.name||'').join('، ')}</div>` : ''}
+    </div>
+    <span class="req-status ${r.status}">${r.status==='pending'?'قيد المراجعة':r.status==='approved'?'تمت الموافقة':'مرفوض'}</span>
+    ${canApprove && r.status === 'pending' ? `<div class="req-actions"><button class="btn-approve" onclick="approveRequest(${r.id})">موافقة</button><button class="btn-reject" onclick="rejectRequest(${r.id})">رفض</button></div>` : ''}
+  </div>`;
+}
+
+function openNewReqModal() {
+  openModal(`
+    <h3><i class="fas fa-plus" style="color:var(--gold);"></i> طلب جديد</h3>
+    <div class="form-group"><label>نوع الطلب</label><select id="reqType"><option value="leave">إجازة</option><option value="permission">إذن</option></select></div>
+    <div class="form-group"><label>تاريخ البداية</label><input type="date" id="reqStart"></div>
+    <div class="form-group"><label>تاريخ النهاية</label><input type="date" id="reqEnd"></div>
+    <div class="form-group"><label>السبب</label><textarea id="reqReason" placeholder="اذكر سبب الطلب..."></textarea></div>
+    <div class="modal-actions"><button class="btn-confirm" onclick="submitRequest()">تقديم الطلب</button><button class="btn-cancel" onclick="closeModal()">إلغاء</button></div>
+  `);
+}
+
+function submitRequest() {
+  const type = document.getElementById('reqType').value;
+  const startDate = document.getElementById('reqStart').value;
+  const endDate = document.getElementById('reqEnd').value;
+  const reason = document.getElementById('reqReason').value.trim();
+  if(!startDate || !endDate) { showToast('حدد التواريخ', 'error'); return; }
+  if(!reason) { showToast('اذكر السبب', 'error'); return; }
+  const start = new Date(startDate), end = new Date(endDate);
+  if(end < start) { showToast('تاريخ النهاية يجب أن يكون بعد البداية', 'error'); return; }
+  const duration = Math.ceil((end - start) / (1000*60*60*24)) + 1;
+  const chain = APPROVAL_CHAIN[currentUser.role];
+  if(!chain || chain.length === 0) { showToast('لا يمكنك تقديم طلبات', 'error'); return; }
+  const firstApprover = chain[0];
+  const reqs = getStore('requests', []);
+  reqs.push({ id: Date.now(), fromId: currentUser.id, fromRole: currentUser.role, type, startDate, endDate, duration, reason, status: 'pending', currentApprover: firstApprover, approvedBy: [], ts: Date.now() });
+  setStore('requests', reqs);
+  const approver = EMPLOYEES.find(e => e.role === firstApprover);
+  if(approver) addNotification(approver.id, 'طلب جديد', `${currentUser.name} قدّم طلب ${type==='leave'?'إجازة':'إذن'}`, 'fa-file-alt', 'var(--gold)');
+  closeModal();
+  showToast('تم تقديم الطلب بنجاح', 'success');
+  broadcast('request', {});
+  renderRequests();
+}
+
+function approveRequest(reqId) {
+  const reqs = getStore('requests', []);
+  const req = reqs.find(r => r.id === reqId);
+  if(!req) return;
+  req.approvedBy = req.approvedBy || [];
+  req.approvedBy.push(currentUser.id);
+  const chain = APPROVAL_CHAIN[req.fromRole];
+  const currentIdx = chain.indexOf(req.currentApprover);
+  if(currentIdx < chain.length - 1) {
+    req.currentApprover = chain[currentIdx + 1];
+    const nextApprover = EMPLOYEES.find(e => e.role === req.currentApprover);
+    if(nextApprover) addNotification(nextApprover.id, 'طلب بانتظار موافقتك', `طلب ${req.type==='leave'?'إجازة':'إذن'} من ${EMPLOYEES.find(e=>e.id===req.fromId)?.name||''}`, 'fa-file-alt', 'var(--gold)');
+    showToast('تمت الموافقة ونقل الطلب للمرحلة التالية', 'success');
+  } else {
+    req.status = 'approved';
+    req.currentApprover = null;
+    addNotification(req.fromId, 'تمت الموافقة على طلبك', `طلب ${req.type==='leave'?'الإجازة':'الإذن'} تمت الموافقة عليه نهائياً`, 'fa-check-circle', 'var(--green)');
+    showToast('تمت الموافقة النهائية على الطلب', 'success');
+  }
+  setStore('requests', reqs);
+  broadcast('approval', {});
+  renderRequests();
+}
+
+function rejectRequest(reqId) {
+  const reqs = getStore('requests', []);
+  const req = reqs.find(r => r.id === reqId);
+  if(!req) return;
+  req.status = 'rejected';
+  req.currentApprover = null;
+  setStore('requests', reqs);
+  addNotification(req.fromId, 'تم رفض طلبك', `طلب ${req.type==='leave'?'الإجازة':'الإذن'} تم رفضه`, 'fa-times-circle', 'var(--red)');
+  showToast('تم رفض الطلب', 'error');
+  broadcast('approval', {});
+  renderRequests();
+}
+
+function refreshRequests() { if(currentView === 'requests') renderRequests(); }
+
+/* ====================== الهيكل التنظيمي ====================== */
+function renderOrgChart() {
+  const c = document.getElementById('content');
+  const ch = EMPLOYEES.find(e => e.role === 'chairman');
+  const ops = EMPLOYEES.find(e => e.role === 'operations_head');
+  const evt = EMPLOYEES.find(e => e.role === 'event_director');
+  const des = EMPLOYEES.find(e => e.role === 'design_manager');
+  const rel = EMPLOYEES.find(e => e.role === 'relationship_manager');
+
+  function nodeHtml(e) {
+    if(!e) return '';
+    const on = isOnline(e.id);
+    return `<div class="org-node" style="border-color:${e.color};"><div class="n-av" style="background:${e.gradient}">${e.initial}</div><div class="n-name">${e.name}</div><div class="n-role">${e.roleAr}</div><span class="n-status" style="background:${on?'var(--green)':'var(--muted)'};box-shadow:${on?'0 0 8px var(--green)':'none'};"></span></div>`;
+  }
+
+  c.innerHTML = `
+    <h2 style="font-size:1.4rem;font-weight:900;margin-bottom:24px;">الهيكل التنظيمي</h2>
+    <div class="org-tree">
+      <div class="org-level">${nodeHtml(ch)}</div>
+      <div class="org-connector"></div>
+      <div class="org-level">${nodeHtml(ops)}</div>
+      <div class="org-connector"></div>
+      <div class="org-level">${nodeHtml(evt)}${nodeHtml(rel)}</div>
+      <div class="org-connector"></div>
+      <div class="org-level">${nodeHtml(des)}</div>
+    </div>
+    <div style="margin-top:40px;">
+      <div class="section-title"><i class="fas fa-shield-alt"></i> صلاحيات الرسائل</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;">
+        ${EMPLOYEES.map(emp => {
+          const perms = MSG_PERMISSIONS[emp.role];
+          const recipients = EMPLOYEES.filter(e => e.id !== emp.id && perms.canSendTo(e));
+          const needsApp = recipients.filter(e => perms.needsApproval && perms.needsApproval(e));
+          return `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+              <div style="width:32px;height:32px;border-radius:50%;background:${emp.gradient};display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:.8rem;">${emp.initial}</div>
+              <span style="font-weight:700;">${emp.name}</span>
+            </div>
+            <div style="font-size:.85rem;color:var(--muted);">
+              يمكنه المراسلة: ${recipients.map(r => `<span style="color:var(--text);font-weight:600;">${r.name}</span>`).join('، ') || '<span style="color:var(--red);">لا أحد</span>'}
+              ${needsApp.length > 0 ? `<br><span style="color:var(--gold);">يتطلب موافقة الرئيس: ${needsApp.map(r=>r.name).join('، ')}</span>` : ''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* ====================== إدارة الموظفين ====================== */
+function renderEmployees() {
+  if(currentUser.role !== 'chairman') { navigateTo('dashboard'); return; }
+  const c = document.getElementById('content');
+  const emps = getStore('employees_custom', []);
+
+  c.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <h2 style="font-size:1.4rem;font-weight:900;">إدارة الموظفين</h2>
+      <button class="btn-add" onclick="openAddEmpModal()"><i class="fas fa-plus"></i> إضافة موظف</button>
+    </div>
+    <table class="emp-table">
+      <thead><tr><th>الموظف</th><th>المنصب</th><th>كلمة المرور</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+      <tbody>
+        ${EMPLOYEES.map(e => `<tr>
+          <td><div style="display:flex;align-items:center;gap:10px;"><div style="width:36px;height:36px;border-radius:50%;background:${e.gradient};display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:.85rem;">${e.initial}</div><span style="font-weight:600;">${e.name}</span></div></td>
+          <td>${e.roleAr}</td>
+          <td><button class="btn-reset-pwd" onclick="resetEmpPassword(${e.id})"><i class="fas fa-key"></i> إعادة تعيين</button></td>
+          <td><span class="emp-status ${isOnline(e.id)?'on':'off'}">${isOnline(e.id)?'متصل':'غير متصل'}</span></td>
+          <td>${e.role !== 'chairman' ? `<button class="btn-del" onclick="deleteEmp(${e.id})"><i class="fas fa-trash"></i> حذف</button>` : '<span style="color:var(--muted);font-size:.8rem;">—</span>'}</td>
+        </tr>`).join('')}
+        ${emps.map(e => `<tr>
+          <td><div style="display:flex;align-items:center;gap:10px;"><div style="width:36px;height:36px;border-radius:50%;background:#555;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:.85rem;">${e.name.charAt(0)}</div><span style="font-weight:600;">${e.name}</span></div></td>
+          <td>${e.position||'موظف'}</td>
+          <td><button class="btn-reset-pwd" onclick="resetCustomEmpPassword(${e.id})"><i class="fas fa-key"></i> إعادة تعيين</button></td>
+          <td><span class="emp-status off">غير متصل</span></td>
+          <td><button class="btn-del" onclick="deleteCustomEmp(${e.id})"><i class="fas fa-trash"></i> حذف</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function openAddEmpModal() {
+  openModal(`
+    <h3><i class="fas fa-user-plus" style="color:var(--gold);"></i> إضافة موظف جديد</h3>
+    <div class="form-group"><label>اسم الموظف</label><input type="text" id="empName" placeholder="الاسم الكامل"></div>
+    <div class="form-group"><label>المنصب</label><input type="text" id="empPosition" placeholder="المسمى الوظيفي"></div>
+    <div class="form-group"><label>كلمة المرور</label><input type="password" id="empPwd" placeholder="كلمة المرور"></div>
+    <div class="modal-actions"><button class="btn-confirm" onclick="addEmployee()">إضافة</button><button class="btn-cancel" onclick="closeModal()">إلغاء</button></div>
+  `);
+}
+
+function addEmployee() {
+  const name = document.getElementById('empName').value.trim();
+  const position = document.getElementById('empPosition').value.trim();
+  const pwd = document.getElementById('empPwd').value.trim();
+  if(!name) { showToast('أدخل اسم الموظف', 'error'); return; }
+  if(!pwd || pwd.length < 4) { showToast('كلمة المرور يجب أن تكون 4 أحرف على الأقل', 'error'); return; }
+
+  const id = Date.now();
+  const emps = getStore('employees_custom', []);
+  emps.push({ id, name, position, password: pwd });
+  setStore('employees_custom', emps);
+
+  /* حفظ الباسورد */
+  const savedPwds = getStore('employee_passwords', {});
+  savedPwds[id] = pwd;
+  setStore('employee_passwords', savedPwds);
+
+  closeModal();
+  showToast('تمت إضافة الموظف بنجاح', 'success');
+  broadcast('employee_update', {});
+  renderEmployees();
+}
+
+function deleteEmp(id) {
+  openModal(`
+    <h3><i class="fas fa-exclamation-triangle" style="color:var(--red);"></i> تأكيد الحذف</h3>
+    <p style="margin-bottom:20px;">هل أنت متأكد من حذف هذا الموظف؟ لا يمكن التراجع عن هذا الإجراء.</p>
+    <div class="modal-actions"><button class="btn-reject" onclick="confirmDeleteEmp(${id})">حذف</button><button class="btn-cancel" onclick="closeModal()">إلغاء</button></div>
+  `);
+}
+
+function confirmDeleteEmp(id) {
+  const idx = EMPLOYEES.findIndex(e => e.id === id);
+  if(idx > -1) EMPLOYEES.splice(idx, 1);
+  /* حذف الباسورد كمان */
+  const savedPwds = getStore('employee_passwords', {});
+  delete savedPwds[id];
+  setStore('employee_passwords', savedPwds);
+  closeModal();
+  showToast('تم حذف الموظف', 'success');
+  broadcast('employee_update', {});
+  renderEmployees();
+}
+
+function deleteCustomEmp(id) {
+  let emps = getStore('employees_custom', []);
+  emps = emps.filter(e => e.id !== id);
+  setStore('employees_custom', emps);
+  const savedPwds = getStore('employee_passwords', {});
+  delete savedPwds[id];
+  setStore('employee_passwords', savedPwds);
+  showToast('تم الحذف', 'success');
+  broadcast('employee_update', {});
+  renderEmployees();
+}
+
+/* إعادة تعيين كلمة المرور */
+function resetEmpPassword(id) {
+  const emp = EMPLOYEES.find(e => e.id === id);
+  if(!emp) return;
+  openModal(`
+    <h3><i class="fas fa-key" style="color:var(--gold);"></i> إعادة تعيين كلمة المرور</h3>
+    <p style="margin-bottom:16px;color:var(--muted);">تعيين كلمة مرور جديدة لـ <strong style="color:var(--text);">${emp.name}</strong></p>
+    <div class="form-group"><label>كلمة المرور الجديدة</label><input type="password" id="resetPwd"></div>
+    <div class="form-group"><label>تأكيد كلمة المرور</label><input type="password" id="resetPwdConfirm"></div>
+    <div class="modal-actions"><button class="btn-confirm" onclick="confirmResetPwd(${id})">تعيين</button><button class="btn-cancel" onclick="closeModal()">إلغاء</button></div>
+  `);
+}
+
+function resetCustomEmpPassword(id) {
+  const emps = getStore('employees_custom', []);
+  const emp = emps.find(e => e.id === id);
+  if(!emp) return;
+  openModal(`
+    <h3><i class="fas fa-key" style="color:var(--gold);"></i> إعادة تعيين كلمة المرور</h3>
+    <p style="margin-bottom:16px;color:var(--muted);">تعيين كلمة مرور جديدة لـ <strong style="color:var(--text);">${emp.name}</strong></p>
+    <div class="form-group"><label>كلمة المرور الجديدة</label><input type="password" id="resetPwd"></div>
+    <div class="form-group"><label>تأكيد كلمة المرور</label><input type="password" id="resetPwdConfirm"></div>
+    <div class="modal-actions"><button class="btn-confirm" onclick="confirmResetPwd(${id})">تعيين</button><button class="btn-cancel" onclick="closeModal()">إلغاء</button></div>
+  `);
+}
+
+function confirmResetPwd(id) {
+  const pwd = document.getElementById('resetPwd').value;
+  const confirm = document.getElementById('resetPwdConfirm').value;
+  if(pwd.length < 4) { showToast('كلمة المرور يجب أن تكون 4 أحرف على الأقل', 'error'); return; }
+  if(pwd !== confirm) { showToast('كلمات المرور غير متطابقة', 'error'); return; }
+  saveEmployeePassword(id, pwd);
+  const emp = EMPLOYEES.find(e => e.id === id);
+  if(emp) emp.password = pwd;
+  closeModal();
+  showToast('تم تغيير كلمة المرور بنجاح', 'success');
+  broadcast('password_change', {});
+}
+
+function refreshEmployees() { if(currentView === 'employees') renderEmployees(); }
+
+/* ====================== الإشعارات ====================== */
+function renderNotifications() {
+  const c = document.getElementById('content');
+  const notifs = getStore('notifications_'+currentUser.id, []);
+  if(notifs.length > 0) { notifs.forEach(n => n.read = true); setStore('notifications_'+currentUser.id, notifs); updateNotifBadge(); }
+  c.innerHTML = `
+    <h2 style="font-size:1.4rem;font-weight:900;margin-bottom:20px;">الإشعارات</h2>
+    <div class="notif-list">
+      ${notifs.length === 0 ? '<div class="empty-state"><i class="fas fa-bell-slash"></i><p>لا توجد إشعارات</p></div>' :
+        notifs.map(n => `<div class="notif-item"><div class="n-icon" style="background:${n.iconBg||'var(--gold)'}20;color:${n.iconBg||'var(--gold)'}"><i class="fas ${n.icon}"></i></div><div class="n-content"><div class="n-title">${n.title}</div><div class="n-desc">${n.desc}</div></div><div class="n-time">${formatTime(n.time)}</div></div>`).join('')}
+    </div>
+  `;
+}
+
+/* ====================== أدوات مساعدة ====================== */
+function formatTime(ts) {
+  const d = new Date(ts);
+  const now = new Date();
+  const diff = now - d;
+  if(diff < 60000) return 'الآن';
+  if(diff < 3600000) return Math.floor(diff/60000) + ' دقيقة';
+  if(diff < 86400000) return Math.floor(diff/3600000) + ' ساعة';
+  return d.toLocaleDateString('ar-EG', { day:'numeric', month:'short' }) + ' ' + d.toLocaleTimeString('ar-EG', { hour:'2-digit', minute:'2-digit' });
+}
+
+/* ====================== أحداث ====================== */
+document.getElementById('btnLogout').addEventListener('click', logout);
+document.getElementById('btnNotif').addEventListener('click', () => navigateTo('notifications'));
+
+/* ====================== التهيئة ====================== */
+getEmployeePasswords();
+renderLogin();
+updateNotifBadge();
+heartbeat();
+
+window.addEventListener('beforeunload', () => {
+  if(currentUser) {
+    const obj = getStore('online', {});
+    delete obj[currentUser.id];
+    setStore('online', obj);
+    broadcast('online', {});
+  }
+});
+</script>
+</body>
+</html>
